@@ -103,11 +103,12 @@ def main():
                         dict_metrics['db_n_active_sessions'] = n_active_sessions
                         dict_metrics['db_n_sessions'] = n_sessions
                 if 'dbrequests' in metrics:
-                    n_requests_last_n_minutes, request_duration_median = is_any_requests_lately(
+                    n_requests_last_n_minutes, request_duration_median, request_error_ratio = is_any_requests_lately(
                         connection=conn, hostname=hostname, n_last_minutes=10)
                     if n_requests_last_n_minutes is not None:
                         dict_metrics['requests_last_10min_count'] = n_requests_last_n_minutes
                         dict_metrics['requests_last_10min_duration_median'] = request_duration_median
+                        dict_metrics['requests_last_10min_error_ratio'] = request_error_ratio
                 if 'dbcache' in metrics:
                     n_cache_entries = db_cache_entries(connection=conn)
                     if n_cache_entries is not None:
