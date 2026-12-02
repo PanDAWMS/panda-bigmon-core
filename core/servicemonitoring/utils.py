@@ -77,7 +77,6 @@ def make_db_connection(cfg):
     return None
 
 
-
 def db_sessions(connection, hostname='all'):
     """
     Get DB sessions info using special ATLAS_DBA view
@@ -127,33 +126,39 @@ def db_cache_entries(connection):
 
 def is_any_requests_lately(connection, hostname="all", n_last_minutes=10):
     """
-    Check if any requests  came to nodes
-    :param connection: cx_oracle connection
+    Check if any requests came to nodes
+    :param connection: cx_Oracle connection
     :param hostname: str
     :param n_last_minutes: int
-    :return:
+    :return: n_requests, duration_median, req_error_ratio
     """
-    n_requests, duration_median = None, None
-    where_clause = f" where qtime > CAST(sys_extract_utc(SYSTIMESTAMP) AS DATE) - interval '{n_last_minutes}' minute "
-    if hostname != 'all':
-        where_clause += f" and server like '%%{hostname}%%'"
+    n_requests, duration_median, req_error_ratio = None, None, None
+
+    params = {"n_minutes": int(n_last_minutes)}
+    where_clause = " where qtime > CAST(sys_extract_utc(SYSTIMESTAMP) AS DATE) - numtodsinterval(:n_minutes, 'MINUTE') "
+    if hostname != "all":
+        where_clause += " and server like :hostname"
+        params["hostname"] = f"%{hostname}%"
+
     query = f"""
-        select count(id) as n, 
-            median(extract(minute from (rtime-qtime))*60 + extract(second from (rtime-qtime))) as duration_median 
+        select count(id) as n,
+            median(extract(minute from (rtime-qtime))*60 + extract(second from (rtime-qtime))) as duration_median,
+            count(case when status >= 500 then 1 end) as n_5xx
         from atlas_pandabigmon.all_requests_daily {where_clause}
     """
-    cursor = connection.cursor()
     try:
-        cursor.execute(query)
-        for row in cursor:
-            n_requests = row[0]
-            duration_median = row[1]
-            break
+        with connection.cursor() as cursor:
+            cursor.execute(query, params)
+            row = cursor.fetchone()
+            if row:
+                n_requests, duration_median, n_5xx = row
+                if n_requests > 0:
+                    req_error_ratio = n_5xx / n_requests
     except Exception as ex:
         _logger.exception(f"Failed to execute query \n{query} \nwith {ex}")
-    cursor.close()
-    _logger.info(f"Got N requests for {hostname} host(s): n={n_requests}, median TTR={n_requests}")
-    return n_requests, duration_median
+
+    _logger.info(f"Got N requests for {hostname} host(s): n={n_requests}, median TTR={duration_median}, 5xx ratio={req_error_ratio}")
+    return n_requests, duration_median, req_error_ratio
 
 
 def logstash_configs(cfg):
@@ -287,8 +292,10 @@ def service_availability(metrics:dict) -> tuple[str, str]:
     :return: availability_desc: str - description
     """
     process = 'httpd'
-    threshold_ttr = 10
-    threshold_pct = 80
+    threshold_ttr = 5  # 5s median time to response
+    threshold_rc = 5  # 5 median request count
+    threshold_er = 0.05  # 5% error ratio
+    threshold_pct = 80 # 80% used memory/storage (CEPH, node /root, RAM)
     avail_decrease = 10
 
     if process in metrics:
@@ -304,9 +311,12 @@ def service_availability(metrics:dict) -> tuple[str, str]:
             availability = 0
             availability_desc += ', no requests processed in last 10 minutes'
             return str(availability), availability_desc
-        elif metrics['requests_last_10min_count'] <= 10:
+        elif metrics['requests_last_10min_count'] <= threshold_rc:
             availability = max(availability - avail_decrease, 0)
             availability_desc += ', low number of requests processed lately'
+    if 'requests_last_10min_error_ratio' in metrics and metrics['requests_last_10min_error_ratio'] >= threshold_er:
+            availability = max(availability - avail_decrease, 0)
+            availability_desc += ', error ratio of requests >5% in the last 10 minutes'
     if 'requests_last_10min_duration_median' in metrics and metrics['requests_last_10min_duration_median'] is not None:
         if metrics['requests_last_10min_duration_median'] > threshold_ttr:
             availability = max(availability - avail_decrease, 0)
