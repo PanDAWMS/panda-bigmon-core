@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.3 (2026-12-02)
+
+### Bug Fixes
+
+- Servicemonitoring add error ratio and decrease threshold for request count
+  ([`6208d0f`](https://github.com/PanDAWMS/panda-bigmon-core/commit/6208d0f79e70a16c1b176d9600b3eeddc0c78b14))
+
+
 ## v1.5.2 (2026-11-26)
 
 ### Bug Fixes
