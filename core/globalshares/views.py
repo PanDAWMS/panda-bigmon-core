@@ -10,6 +10,7 @@ from django.db import connection
 from django.conf import settings
 
 from core.libs.cache import getCacheEntry, setCacheEntry
+from core.libs.sqlsyntax import json_value
 from core.libs.CustomJSONSerializer import DecimalEncoder
 from core.libs.DateEncoder import DateEncoder
 from core.oauth.decorators import login_required
@@ -491,30 +492,44 @@ def coreTypes(request):
     PLEDGED = 'pledged'
     IGNORE = 'ignore'
 
+    db = connection.vendor
+    corecount_json = json_value('gg.DATA', 'corecount', db)
+    corecount_json_num = json_value('gg.DATA', 'corecount', db, as_number=True)
+    status_json = json_value('gg.DATA', 'status', db)
+    fairsharepolicy_json = json_value('gg.DATA', 'fairsharepolicy', db)
+    catchall_json = json_value('gg.DATA', 'catchall', db)
+
     sqlRequest = """
-    SELECT corecount, jobstatus_grouped, SUM(HS)  FROM (SELECT 
+    SELECT corecount, jobstatus_grouped, SUM(HS)  FROM (SELECT
     jj.ts,
     jj.gshare,
     jj.computingsite,
-    (CASE WHEN jj.jobstatus IN('activated') THEN 'queued' WHEN jj.jobstatus IN('sent', 'running') THEN 'executing' ELSE 'ignore' END) as jobstatus_grouped, 
+    (CASE WHEN jj.jobstatus IN('activated') THEN 'queued' WHEN jj.jobstatus IN('sent', 'running') THEN 'executing' ELSE 'ignore' END) as jobstatus_grouped,
     jj.maxpriority,
     jj.njobs,
     jj.hs,
     jj.vo,
     jj.workqueue_id,
     jj.resource_type,
-    json_value(gg.DATA, '$.corecount') as gocname,
-    json_value(gg.DATA, '$.status') as agis_pq_status,
-   (CASE WHEN json_value(gg.DATA, '$.corecount') = 1 THEN 'SCORE' WHEN  json_value(gg.DATA, '$.corecount') > 1 and  json_value(gg.DATA, '$.catchall') not like 'unifiedPandaQueue' 
-   THEN 'MCORE' WHEN json_value(gg.DATA, '$.catchall') like 'unifiedPandaQueue' 
+    {corecount_json} as gocname,
+    {status_json} as agis_pq_status,
+   (CASE WHEN {corecount_json_num} = 1 THEN 'SCORE' WHEN  {corecount_json_num} > 1 and  {catchall_json} not like 'unifiedPandaQueue'
+   THEN 'MCORE' WHEN {catchall_json} like 'unifiedPandaQueue'
    THEN 'UCORE' ELSE 'SCORE' END) as corecount,
-    json_value(gg.DATA, '$.fairsharepolicy') as fairsharepolicy,
-    json_value(gg.DATA, '$.catchall') as catchall
+    {fairsharepolicy_json} as fairsharepolicy,
+    {catchall_json} as catchall
     FROM
-    {0}.jobs_share_stats jj,
-    {0}.schedconfig_json gg
-    where jj.COMPUTINGSITE = gg.PANDA_QUEUE) GROUP BY corecount, jobstatus_grouped order by corecount
-    """.format(settings.DB_SCHEMA_PANDA)
+    {schema}.jobs_share_stats jj,
+    {schema}.schedconfig_json gg
+    where jj.COMPUTINGSITE = gg.PANDA_QUEUE) subq GROUP BY corecount, jobstatus_grouped order by corecount
+    """.format(
+        schema=settings.DB_SCHEMA_PANDA,
+        corecount_json=corecount_json,
+        corecount_json_num=corecount_json_num,
+        status_json=status_json,
+        fairsharepolicy_json=fairsharepolicy_json,
+        catchall_json=catchall_json,
+    )
 
     cur = connection.cursor()
     cur.execute(sqlRequest)

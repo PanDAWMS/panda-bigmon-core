@@ -37,3 +37,20 @@ def interval_last(inter_value, inter_unit='hour', db='oracle'):
         return "cast (sys_extract_utc(systimestamp) - interval '{}' {} as date)".format(inter_value, inter_unit)
     else:
         return ''
+
+
+def json_value(column, key, db='oracle', as_number=False):
+    """
+    Extract a top-level scalar value from a JSON-text column, depending on DB.
+    Oracle's json_value() and Postgres's json/jsonb operators use unrelated syntax.
+    :param column: column expression holding JSON text, e.g. 'gg.DATA'
+    :param key: top-level JSON key to extract, e.g. 'corecount'
+    :param db: vendor: postgresql|oracle
+    :param as_number: cast the extracted value to a number instead of text
+    :return:
+    """
+    if db == 'postgresql':
+        expr = "({}::json ->> '{}')".format(column, key)
+        return '({})::numeric'.format(expr) if as_number else expr
+    else:
+        return "json_value({}, '$.{}'{})".format(column, key, ' RETURNING NUMBER' if as_number else '')
