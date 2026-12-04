@@ -9,6 +9,7 @@ class TasksErrorCodesAnalyser:
         self._result = None
 
     future = None
+    @staticmethod
     def is_float(self, value):
         try:
             float(value)
@@ -16,23 +17,27 @@ class TasksErrorCodesAnalyser:
         except ValueError:
             return False
 
-    def is_int(self, value):
+    @staticmethod
+    def is_int(value):
         try:
             int(value)
             return True
         except ValueError:
             return False
 
+    @staticmethod
     def is_percentage(self, value):
         regex = re.compile(r'^\s*(\d+(?:\.\d+)?)\s*%\s*$', re.IGNORECASE)
         return bool(regex.match(value))
 
+    @staticmethod
     def is_hours(self, value):
         if value[-1] == 'h' and self.is_int(value[:-1]):
             return True
         else:
             return False
 
+    @staticmethod
     def is_volume(self, value):
         regex = re.compile(r'(\d+(?:\.\d+)?)\s*([kmgtp]?b)', re.IGNORECASE)
         if regex.match(value):
@@ -40,6 +45,7 @@ class TasksErrorCodesAnalyser:
         else:
             return False
 
+    @staticmethod
     def is_did(self, value):
         """Check if value is a DID, i.e. a file, dataset or container name"""
         regex = re.compile(r'.*(?:(mc|data|group|valid|user)\w*:)?(?:mc|data|group|valid|user)\w*(?:[\.\_\/]\w+)+', re.IGNORECASE)
@@ -48,6 +54,7 @@ class TasksErrorCodesAnalyser:
         else:
             return False
 
+    @staticmethod
     def is_vm_name(self, value):
         """Check if value is a VM hostname"""
         regex = re.compile(r'^aipanda\d+(?:\.\w+)*', re.IGNORECASE)
@@ -56,6 +63,7 @@ class TasksErrorCodesAnalyser:
         else:
             return False
 
+    @staticmethod
     def is_variable_token(self, w):
         return (self.is_vm_name(w) or self.is_did(w) or self.is_int(w) or self.is_float(w) or self.is_hours(w) or self.is_volume(w)
                 or self.is_percentage(w))
@@ -88,8 +96,10 @@ class TasksErrorCodesAnalyser:
         msg_to_tasks = defaultdict(set)
         msg_occurrences = Counter()
         for t in tasks_list:
-            msg_to_tasks[t['errordialog']].add(t['jeditaskid'])
-            msg_occurrences[t['errordialog']] += t.get('n', 1)
+            msg = t.get('errordialog')
+            msg = '' if msg is None else str(msg)
+            msg_to_tasks[msg].add(t['jeditaskid'])
+            msg_occurrences[msg] += t.get('n', 1)
 
         # token frequencies across the corpus weighting each unique message by how many tasks have it
         word_freq = Counter()
@@ -136,4 +146,3 @@ class TasksErrorCodesAnalyser:
 
     def get_errors_table(self):
         return self._result if self._result is not None else []
-
