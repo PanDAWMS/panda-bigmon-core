@@ -63,7 +63,6 @@ class TasksErrorCodesAnalyser:
         else:
             return False
 
-    @staticmethod
     def is_variable_token(self, w):
         return (self.is_vm_name(w) or self.is_did(w) or self.is_int(w) or self.is_float(w) or self.is_hours(w) or self.is_volume(w)
                 or self.is_percentage(w))
