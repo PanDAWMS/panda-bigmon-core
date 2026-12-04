@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.4 (2026-12-03)
+
+### Bug Fixes
+
+- Make coreTypes query work on PostgreSQL
+  ([`ce6607b`](https://github.com/PanDAWMS/panda-bigmon-core/commit/ce6607bd30b98bfb3e247242f95a6d86183b37c8))
+
+
 ## v1.5.3 (2026-12-02)
 
 ### Bug Fixes

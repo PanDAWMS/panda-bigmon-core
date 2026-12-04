@@ -62,7 +62,7 @@
                           {% endif %}
                          {% endif %}{% endfor %}>
                          <a class="blacklink" href="{% url 'siteList' %}?cloud={{ c }}">{{ c }}</a> <br>
-                         <a class="blacklink" href="{% url 'errorsScatteringDetailed' c 'ALL' %}{% if requestParams.hours %}?hours={{ requestParams.hours }}{% endif %}{% if scouts == 'exclude' %}{% if requestParams.hours %}&{% else %}?{% endif %}scouts=exclude{% endif %}"><i class="fi-plus"></i></a>
+                         <a class="blacklink" href="{% url 'errorsScatteringDetailed' c 'ALL' %}{% if 'hours' in requestParams and requestParams.hours %}?hours={{ requestParams.hours }}{% endif %}{% if scouts == 'exclude' %}{% if 'hours' in requestParams and requestParams.hours %}&{% else %}?{% endif %}scouts=exclude{% endif %}"><i class="fi-plus"></i></a>
                      </th>
                 {% endfor %}
         </tr>
@@ -98,7 +98,7 @@
                         {% else %}class="sm_ok_light_fill"{% endif %}
                     {% endif %}
                   {% endif %}>
-                  <a class="graylink" href="{% url 'errorsScatteringDetailed' 'ALL' values.reqid %}{% if requestParams.hours %}?hours={{ requestParams.hours }}{% endif %}{% if scouts == 'exclude' %}{% if requestParams.hours %}&{% else %}?{% endif %}scouts=exclude{% endif %}"><i class="fi-plus"></i></a> <a class="blacklink bold" href="{% url 'taskList' %}?reqid={{ values.reqid }}&superstatus=submitting|running&sortby=pctfailed&hours={% if requestParams.hours %}{{ requestParams.hours }}{% else %}8{% endif %}">{{ values.reqid }}</a> <a target="_blank" href="https://monit-grafana.cern.ch/d/5ROeg3QZk/jobs-monitoring-monit-elasticsearch?orgId=17&var-bin=1h&var-groupby=adcactivity&var-country=All&var-federation=All&var-resources=All&var-tier=All&var-cloud=All&var-site=All&var-computingsite=All&var-nucleus=All&var-cores=All&var-eventservice=All&var-groups=All&var-inputdatatypes=All&var-inputprojects=All&var-outputproject=All&var-gshare=All&var-resourceserporting=All&var-processingtype=All&var-jobtype=All&var-jobstatus=All&var-reasonoffailure=All&var-transexitreasonoffailure=All&var-errorcategory=All&var-container_name=All&var-reqids={{ values.reqid }}&var-taskid=All&from=now-7d&to=now"><div class="tooltip-upper"><img src="{% static 'images/grafana-black.png' %}" width=14 height=14 border=0><span class="tooltip-text">Jobs monitoring (MONIT Grafana)</span></div></a>
+                  <a class="graylink" href="{% url 'errorsScatteringDetailed' 'ALL' values.reqid %}{% if 'hours' in requestParams and requestParams.hours %}?hours={{ requestParams.hours }}{% endif %}{% if scouts == 'exclude' %}{% if 'hours' in requestParams and requestParams.hours %}&{% else %}?{% endif %}scouts=exclude{% endif %}"><i class="fi-plus"></i></a> <a class="blacklink bold" href="{% url 'taskList' %}?reqid={{ values.reqid }}&superstatus=submitting|running&sortby=pctfailed&hours={% if 'hours' in requestParams and requestParams.hours %}{{ requestParams.hours }}{% else %}8{% endif %}">{{ values.reqid }}</a> <a target="_blank" href="https://monit-grafana.cern.ch/d/5ROeg3QZk/jobs-monitoring-monit-elasticsearch?orgId=17&var-bin=1h&var-groupby=adcactivity&var-country=All&var-federation=All&var-resources=All&var-tier=All&var-cloud=All&var-site=All&var-computingsite=All&var-nucleus=All&var-cores=All&var-eventservice=All&var-groups=All&var-inputdatatypes=All&var-inputprojects=All&var-outputproject=All&var-gshare=All&var-resourceserporting=All&var-processingtype=All&var-jobtype=All&var-jobstatus=All&var-reasonoffailure=All&var-transexitreasonoffailure=All&var-errorcategory=All&var-container_name=All&var-reqids={{ values.reqid }}&var-taskid=All&from=now-7d&to=now"><div class="tooltip-upper"><img src="{% static 'images/grafana-black.png' %}" width=14 height=14 border=0><span class="tooltip-text">Jobs monitoring (MONIT Grafana)</span></div></a>
               </th>
               <td>
                   <span class="sm_alarm" style="margin-right: 0.5rem">{{ values.totalstats.redc }}</span>
@@ -122,7 +122,7 @@
                                 {% endif %}
                             {% endif %}>
                         {% if stats.allc != 0 %}
-                          <a href="{% url 'jobList' %}?jobtype=production&jobstatus=finished|failed&reqid={{ values.reqid }}&region={{ c }}&hours={% if requestParams.hours %}{{ requestParams.hours }}{% else %}8{% endif %}{% if 'tk' in values  %}&reqtoken={{ values.tk }}{% endif %}{% if stats.allc > 10000 %}&limit={{ stats.allc }}{% endif %}&mode=nodrop" {% if stats.allc < 100 %} class="blacklink lowstats" {% else %} class="blacklink" {% endif %}>
+                          <a href="{% url 'jobList' %}?jobtype=production&jobstatus=finished|failed&reqid={{ values.reqid }}&region={{ c }}&hours={% if 'hours' in requestParams and requestParams.hours %}{{ requestParams.hours }}{% else %}8{% endif %}{% if 'tk' in values  %}&reqtoken={{ values.tk }}{% endif %}{% if stats.allc > 10000 %}&limit={{ stats.allc }}{% endif %}&mode=nodrop" {% if stats.allc < 100 %} class="blacklink lowstats" {% else %} class="blacklink" {% endif %}>
                             {{ stats.percent }}%<br>
                             {{ stats.finishedc }}<br>
                             {{ stats.failedc }}
