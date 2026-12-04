@@ -10,7 +10,7 @@ class TasksErrorCodesAnalyser:
 
     future = None
     @staticmethod
-    def is_float(self, value):
+    def is_float(value):
         try:
             float(value)
             return True
@@ -26,11 +26,10 @@ class TasksErrorCodesAnalyser:
             return False
 
     @staticmethod
-    def is_percentage(self, value):
+    def is_percentage(value):
         regex = re.compile(r'^\s*(\d+(?:\.\d+)?)\s*%\s*$', re.IGNORECASE)
         return bool(regex.match(value))
 
-    @staticmethod
     def is_hours(self, value):
         if value[-1] == 'h' and self.is_int(value[:-1]):
             return True
@@ -38,7 +37,7 @@ class TasksErrorCodesAnalyser:
             return False
 
     @staticmethod
-    def is_volume(self, value):
+    def is_volume(value):
         regex = re.compile(r'(\d+(?:\.\d+)?)\s*([kmgtp]?b)', re.IGNORECASE)
         if regex.match(value):
             return True
@@ -46,7 +45,7 @@ class TasksErrorCodesAnalyser:
             return False
 
     @staticmethod
-    def is_did(self, value):
+    def is_did( value):
         """Check if value is a DID, i.e. a file, dataset or container name"""
         regex = re.compile(r'.*(?:(mc|data|group|valid|user)\w*:)?(?:mc|data|group|valid|user)\w*(?:[\.\_\/]\w+)+', re.IGNORECASE)
         if regex.match(value):
@@ -55,7 +54,7 @@ class TasksErrorCodesAnalyser:
             return False
 
     @staticmethod
-    def is_vm_name(self, value):
+    def is_vm_name(value):
         """Check if value is a VM hostname"""
         regex = re.compile(r'^aipanda\d+(?:\.\w+)*', re.IGNORECASE)
         if regex.match(value):
@@ -63,7 +62,6 @@ class TasksErrorCodesAnalyser:
         else:
             return False
 
-    @staticmethod
     def is_variable_token(self, w):
         return (self.is_vm_name(w) or self.is_did(w) or self.is_int(w) or self.is_float(w) or self.is_hours(w) or self.is_volume(w)
                 or self.is_percentage(w))
