@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v1.5.6 (2026-12-04)
+
+### Bug Fixes
+
+- Protection against task.errordiag is None
+  ([`8c5adf4`](https://github.com/PanDAWMS/panda-bigmon-core/commit/8c5adf4d61fe1b18ef32d078397f9a2e7c03c8b2))
+
+- Protection against task.errordiag is None
+  ([`afda53b`](https://github.com/PanDAWMS/panda-bigmon-core/commit/afda53bb1d6cfa1f774f8f3a6538c5ff73857121))
+
+
 ## v1.5.5 (2026-12-04)
 
 ### Bug Fixes
