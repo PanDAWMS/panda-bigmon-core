@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v1.5.5 (2026-12-04)
+
+### Bug Fixes
+
+- Error scat matrix polishing
+  ([`4b506d0`](https://github.com/PanDAWMS/panda-bigmon-core/commit/4b506d0a98c9311fd7a634b401b8986742aa19fe))
+
+- Protection against task.errordiag is None
+  ([`5db07c3`](https://github.com/PanDAWMS/panda-bigmon-core/commit/5db07c3b5d2fd78a683e51fd23bee686a1922db7))
+
+
 ## v1.5.4 (2026-12-03)
 
 ### Bug Fixes
