@@ -152,7 +152,7 @@
   var metrics = {{ metrics|safe }};
   var request_params = {{ requestParams | safe }};
   var viewParams = {{ viewParams | safe }};
-  const userPermissions = {{ request.session.user_permissions | safe }};
+  const userPermissions = {{ permissions | safe }};
   const user = "{{ user|safe }}";
   const ntasks = {{ ntasks }};
   function decideEllipsisMaxChars(screen_cat) {
@@ -638,7 +638,7 @@
       return "Unknown";
     }
     $scope.bp_user = {
-      can_contact_users: (userPermissions.includes('oauth.can_contact_users') & $scope.getBrowser() !== 'Safari'),
+      can_contact_users: (userPermissions.includes('can_contact_users') & $scope.getBrowser() !== 'Safari'),
       contact_link_text_default: $sce.trustAsHtml('copy user contact'),
       link_text: $sce.trustAsHtml('copy user contact'),
       link_class: {'with_img': false},

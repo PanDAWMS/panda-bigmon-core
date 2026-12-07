@@ -4,29 +4,20 @@
 {% block css_page_library %}
     <link rel="stylesheet" href="{% static "css/login-buttons.css" %}?{% cache_bust "css/login-buttons.css" %}">
 {% endblock %}
+{% block page_title %} {{ viewParams.MON_VO }} PanDA{% endblock %}
 {% block subtitle %}Login{% endblock %}
 
 {% block body %}
 
-{% if warning %}
-    <div class="callout alert" data-closable>
-      <h5>Warning! </h5>
-      <p>{{ warning }} <a href="mailto:atlas-adc-pandamon-support@cern.ch">PanDA monitor support</a> specifying browser you use and OS.</p>
-      <button class="close-button small" aria-label="Dismiss alert" type="button" data-close>
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-{% endif %}
-
 <div id='buttons' class="button-group-v">
   {% if auth_providers is None or 'indigoiam' in auth_providers %}
-  <a href="{% url 'social:begin' 'indigoiam' %}" class="button social indigoiam bp-tooltip right">
-      <i class="fi-ticket" aria-hidden="true"></i> {{ vo }} IAM
-      <span class="tooltip-text">This is recommended way to log in, you must be a member of {{ vo }} VO.</span>
+  <a href="{% url 'social:begin' 'indigoiam' %}?next={{ next_url|urlencode }}" class="button social indigoiam bp-tooltip right">
+      <i class="fi-ticket" aria-hidden="true"></i> {{ viewParams.MON_VO }} IAM
+      <span class="tooltip-text">This is recommended way to log in, you must be a member of {{ viewParams.MON_VO }} VO.</span>
   </a>
   {% endif %}
   {% if auth_providers is None or 'cern' in auth_providers %}
-  <a href="{% url 'social:begin' 'cernoidc' %}" class="button social cern bp-tooltip right" >
+  <a href="{% url 'social:begin' 'cernoidc' %}?next={{ next_url|urlencode }}" class="button social cern bp-tooltip right" >
       <img width="40" width="40" src="{% static "images/cern-logo.png"%}"> CERN SSO
       <span class="tooltip-text">Use it to log in with your CERN account, guest CERN account, home organization account, Google, or GitHub.</span>
   </a>

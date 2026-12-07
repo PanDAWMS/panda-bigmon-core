@@ -10,7 +10,6 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import logout as auth_logout
 from django.views.decorators.cache import never_cache
 from django.http import HttpResponse, JsonResponse
-from django.utils import timezone
 from django.conf import settings
 
 import core.constants as const
@@ -19,7 +18,7 @@ from core.views import initRequest
 from core.libs.DateTimeEncoder import DateTimeEncoder
 from core.oauth.utils import grant_rights, deny_rights, user_email_sort, get_token_expiry_info, get_token
 from core.oauth.decorators import login_required
-from core.oauth.models import BPUser, BPUserSettings, Visits, BPToken
+from core.oauth.models import BPUser, BPUserSettings, BPToken
 
 _logger = logging.getLogger('social')
 
@@ -47,19 +46,16 @@ def login(request):
     else:
         auth_providers = None
 
-    # store the redirect url in the session to be picked up after the auth completed
-    request.session['next'] = next_url
-    request.session['urls_cut'] = {}
     data = {
         'request': request,
-        'viewParams': {},
+        'viewParams': {'MON_VO': settings.MON_VO if hasattr(settings, 'MON_VO') else ''},
         'requestParams': {},
         'auth_providers': auth_providers,
-        'vo': settings.MON_VO if hasattr(settings, 'MON_VO') else '',
-        'built': datetime.now().strftime("%H:%M:%S")
+        'next_url': next_url,
+        'built': datetime.now().strftime("%H:%M:%S"),
+        'timerange': []
     }
     response = render(request, 'login.html', data, content_type='text/html')
-    response.delete_cookie('sessionid')
     return response
 
 
@@ -227,6 +223,7 @@ def get_user_contact(request):
                 return error_response(request, message='no user found', status=404)
         return JsonResponse({'email': emails[0]}, status=200)
     else:
+        _logger.info('No permission to ask this')
         return error_response(request, message='No permission to ask this', status=403)
 
 
