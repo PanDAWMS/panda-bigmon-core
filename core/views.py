@@ -3609,6 +3609,8 @@ def taskList(request):
 
     if 'limit' in request.session['requestParams']:
         limit = int(request.session['requestParams']['limit'])
+        if limit >= 1_000_000:
+            return error_response(request, message="Limit exceeded", status=400)
     else:
         limit = 5000
         if 'sortby' in request.session['requestParams'] and request.session['requestParams']['sortby'] == 'pctfailed':
