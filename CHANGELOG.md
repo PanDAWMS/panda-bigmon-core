@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.7 (2026-12-07)
+
+### Bug Fixes
+
+- Do not create session on login page & clean up
+  ([`cbb0bbe`](https://github.com/PanDAWMS/panda-bigmon-core/commit/cbb0bbe9450b572d8f92fc3cc7be01b7c0150577))
+
+
 ## v1.5.6 (2026-12-04)
 
 ### Bug Fixes
