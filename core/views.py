@@ -17,13 +17,11 @@ from urllib.parse import parse_qs, unquote_plus, urlencode, urlparse, urlunparse
 import pandas as pd
 import urllib3
 
-from core.libs.job_metrics import JobsMetricsAccumulator
-
 try:
     from opensearch_dsl import Search
 except ImportError:
     from opensearchpy import Search
-
+from django.apps import apps
 from django.conf import settings
 from django.db import connection
 from django.db.models import Count, DateTimeField, F, FloatField, Q, Sum, Value
@@ -65,6 +63,7 @@ from core.libs.job import (add_files_info_to_jobs, clean_job_list, get_files_for
                            is_job_active, job_state_count, job_states_count_by_param, iter_job_batches)
 from core.libs.jobconsumers import reconstruct_job_consumers
 from core.libs.jobmetadata import addJobMetadata
+from core.libs.job_metrics import JobsMetricsAccumulator
 from core.libs.sqlcustom import escape_input, preprocess_wild_card_string
 from core.libs.task import (checkIfDCTask, checkIfIddsTask, cleanTaskList, datasets_for_task, filter_task_list_by_relevance,
                             get_dataset_locality, get_datasets_for_tasklist, get_job_metrics_summary_for_task, get_logs_by_taskid,
@@ -228,13 +227,6 @@ def initRequest(request):
         userrec = Users.objects.filter(dn__startswith=request.session['userdn']).values()
         if len(userrec) > 0:
             request.session['username'] = userrec[0]['name']
-
-    # add permissions to request session if the user is authenticated
-    if 'user_permissions' not in request.session or len(request.session['user_permissions']) == 0:
-        if request.user.is_authenticated and 'ATLAS' in settings.DEPLOYMENT:
-            request.session['user_permissions'] = list(request.user.get_all_permissions())
-        else:
-            request.session['user_permissions'] = []
 
     request.session['viewParams']['MON_VO'] = settings.MON_VO if hasattr(settings, 'MON_VO') else ''
 
@@ -2836,12 +2828,19 @@ def userInfo(request, user=''):
             xurl = extensibleURL(request)
             url_noview = removeParam(xurl, 'view', mode='extensible')
 
+            permissions = []
+            authz = apps.get_app_config("oauth").authz
+            if (request.user.is_authenticated and
+                    authz.enforce(list(request.user.groups.values_list('name', flat=True)), 'user_contact', 'read', {}, {})):
+                permissions.append('can_contact_users')
+
             data = {
                 'request': request,
                 'viewParams': request.session['viewParams'],
                 'requestParams': request.session['requestParams'],
                 'timerange': request.session['timerange'] if 'timerange' in request.session else '',
                 'built': datetime.now().strftime("%H:%M:%S"),
+                'permissions': permissions,
                 'tk': tk_taskids,
                 'xurl': xurl,
                 'urlnoview': url_noview,
@@ -2855,6 +2854,7 @@ def userInfo(request, user=''):
             response = render(request, 'userDash.html', data, content_type='text/html')
             patch_response_headers(response, cache_timeout=request.session['max_age_minutes'] * 60)
             return response
+
 
 @login_required
 def userDashApi(request, agg=None):
