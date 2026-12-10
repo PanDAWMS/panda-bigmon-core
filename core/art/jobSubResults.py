@@ -61,19 +61,16 @@ def save_subresults(subResultsDict):
     :return: True or False
     """
 
-    with transaction.atomic():
-        for pandaid, data in subResultsDict.items():
-            try:
-                row = ARTSubResult(
-                    pandaid=ARTTests.objects.get(pandaid=pandaid),
-                    subresult=data
-                )
-                row.save()
-            except DatabaseError as e:
-                _logger.error(e)
-                return False
-
-    return True
+    all_ok = True
+    for pandaid, data in subResultsDict.items():
+        value = data if isinstance(data, str) else json.dumps(data, separators=(',', ':'))
+        try:
+            with transaction.atomic():
+                ARTSubResult(pandaid_id=pandaid, subresult=value).save()
+        except DatabaseError as e:
+            _logger.error(f'Failed to save ART subresult for pandaid={pandaid}: {e}')
+            all_ok = False
+    return all_ok
 
 def update_test_status(test_subresults):
     """

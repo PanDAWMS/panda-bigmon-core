@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.8 (2026-12-07)
+
+### Bug Fixes
+
+- Add hard limit on how many tasks to query
+  ([`509f36c`](https://github.com/PanDAWMS/panda-bigmon-core/commit/509f36c04aaf2eb029757b4fcb66c5cbd4fdfaed))
+
+
 ## v1.5.7 (2026-12-07)
 
 ### Bug Fixes
