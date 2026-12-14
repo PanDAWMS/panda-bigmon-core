@@ -1,6 +1,7 @@
 """
 Created by Tatiana Korchuganova on 04.10.2019
 """
+import ast
 import copy
 import logging
 import time
@@ -18,7 +19,7 @@ from django.db.models.functions import Substr
 
 from core.libs.job import get_job_list
 from core.libs.sqlcustom import preprocess_wild_card_string
-from core.art.models import ARTTests
+from core.art.models import ARTTests, ARTSubResult
 from core.art.jobSubResults import analize_test_subresults
 from core.pandajob.models import JediTasks
 
@@ -242,32 +243,62 @@ def getjflag(job):
     return 1 if job['jobstatus'] in ('finished', 'failed', 'cancelled', 'closed') else 0
 
 
+def parse_subresult(value) -> dict:
+    """
+    Turn a stored ART sub-result into a dict.
+    Accepts an oracledb LOB, a JSON string (new rows) or a Python dict repr (old rows saved as str(dict)).
+    """
+    if value is None:
+        return {}
+    if hasattr(value, 'read'):          # LOB from a raw cursor query
+        value = value.read()
+    if isinstance(value, dict):
+        return value
+    if not value:
+        return {}
+    try:
+        return json.loads(value)
+    except ValueError:
+        return ast.literal_eval(value)
+
+
 def get_gitlab_path_per_package() -> dict:
     """
-    Build map of gitlab path per package based on test_directory from results and cache.
+    Build map of gitlab path per package based on test_directory from the latest sub-results, cached for 24h.
     Returns:
         gitlab_path_per_package: dict - mapping of package to path to test code in gitlab
-
     """
     gitlab_path_per_package = cache.get(art_const.CACHE_KEY_GITLAB_PATH)
     if gitlab_path_per_package:
         return gitlab_path_per_package
 
-    gitlab_path_per_package = {}
-    tests = ARTTests.objects.filter(nightly_tag_date__gte=timezone.now() - timedelta(days=7)).exclude(
-        Q(artsubresult__subresult__isnull=True) | Q(artsubresult__subresult='') | Q(artsubresult__subresult='{}')
-    ).values('package').annotate(result=Max('artsubresult__subresult'))
-    for t in tests:
-        if 'package' not in gitlab_path_per_package:
-            try:
-                result = json.loads(t['result'])
-            except:
-                continue
-            if result and 'test_directory' in result and result['test_directory'] and 'src/' in result['test_directory']:
-                gitlab_path = result['test_directory'].split('src/')[1]
-                gitlab_path_per_package[t['package']] = gitlab_path
+    # newest job with a sub-result per package (aggregates pandaid, not the CLOB)
+    latest_pandaids = (
+        ARTTests.objects
+        .filter(nightly_tag_date__gte=timezone.now() - timedelta(days=7),
+                artsubresult__subresult__isnull=False)
+        .values('package')
+        .annotate(last_pandaid=Max('pandaid'))
+        .values_list('last_pandaid', flat=True)
+    )
 
-    cache.set(art_const.CACHE_KEY_GITLAB_PATH, gitlab_path_per_package, 60*60*24)
+    rows = (
+        ARTSubResult.objects
+        .filter(pandaid__in=list(latest_pandaids))
+        .values_list('pandaid__package', 'subresult')
+    )
+
+    gitlab_path_per_package = {}
+    for package, subresult in rows:
+        try:
+            result = parse_subresult(subresult)
+        except (ValueError, SyntaxError):
+            continue
+        test_directory = result.get('test_directory') if isinstance(result, dict) else None
+        if test_directory and 'src/' in test_directory:
+            gitlab_path_per_package[package] = test_directory.split('src/', 1)[1]
+
+    cache.set(art_const.CACHE_KEY_GITLAB_PATH, gitlab_path_per_package, 60 * 60 * 24)
     return gitlab_path_per_package
 
 

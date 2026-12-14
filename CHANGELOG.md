@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.9 (2026-12-10)
+
+### Bug Fixes
+
+- Art change subresult json column clob to fit bigger dict
+  ([`517dddb`](https://github.com/PanDAWMS/panda-bigmon-core/commit/517dddbff04d5055f17626b4199394f8fded57c9))
+
+
 ## v1.5.8 (2026-12-07)
 
 ### Bug Fixes
