@@ -1384,10 +1384,11 @@ def jobList(request, mode=None, param=None):
 
         # exclude time range from query if jobs in active state is requested or no time limit in request params
         query_time_unlimited = copy.deepcopy(query)
-        if is_job_active(request.session['requestParams'].get('jobstatus', '')) or (
+        if any(is_job_active(s) for s in requested_job_statuses) or (
                 f_time_range in query and not any(k in request.session['requestParams'] for k in const.TIME_LIMIT_OPTIONS)):
             query_time_unlimited.pop(f_time_range, None)
             warning['notimelimit'] = "no time window limiting was applied for active jobs in this selection"
+            _logger.info("Time limit is removed from query to active and defined jobs tables")
 
         qs_list = [
             Jobsdefined4.objects.filter(**query_time_unlimited).extra(where=[wildCardExtension]),

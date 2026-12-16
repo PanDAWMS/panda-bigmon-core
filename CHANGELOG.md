@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.10 (2026-12-14)
+
+### Bug Fixes
+
+- Art subresult parsing
+  ([`0b16e08`](https://github.com/PanDAWMS/panda-bigmon-core/commit/0b16e0840ca24c1cd6778937e5e64d7a04cb090f))
+
+
 ## v1.5.9 (2026-12-10)
 
 ### Bug Fixes
