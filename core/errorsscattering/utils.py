@@ -73,8 +73,6 @@ def pop_param(request, name):
     return request.session['requestParams'].pop(name, None)
 
 
-# ---------------------------------------------------------------- data selection
-
 def select_tasks(request, hours, reqid=None, exclude_paused=True):
     """
     Prod tasks to show in the matrix: active ones (whatever their modificationtime) plus any task
@@ -130,8 +128,8 @@ def get_job_counts(task_ids, time_range, exclude_scouts=False, sites=None):
         f'jeditaskid in (select id from {tmp_table} where transactionkey = %s)',
         'jeditaskid != reqid',
         "jobstatus in ('finished', 'failed')",
-        f"modificationtime >= to_date(%s, '{DB_DATE_FORMAT}')",
-        f"modificationtime <= to_date(%s, '{DB_DATE_FORMAT}')",
+        f"statechangetime >= to_date(%s, '{DB_DATE_FORMAT}')",
+        f"statechangetime <= to_date(%s, '{DB_DATE_FORMAT}')",
     ]
     params = [transaction_key, _as_db_str(time_range[0]), _as_db_str(time_range[1])]
     if exclude_scouts:
