@@ -34,9 +34,9 @@ import core.constants as const
 
 _logger = logging.getLogger('bigpandamon')
 
-TASK_AGE_THRESHOLD = 7
+TASK_AGE_THRESHOLD = 10
 PROBLEM_STATES = ('exhausted', 'throttled', 'broken', 'failed')
-N_TASKS_CHUNK_SIZE = 200
+N_TASKS_CHUNK_SIZE = 100
 TASK_STATUS_AGG = {
     'queued': ['defined', 'ready'],
     'running': ['scouting', 'running'],
