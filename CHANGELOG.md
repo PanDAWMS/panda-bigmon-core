@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v1.5.12 (2026-12-18)
+
+### Bug Fixes
+
+- Decrease task chunk size and add new pattern to replace
+  ([`8e91162`](https://github.com/PanDAWMS/panda-bigmon-core/commit/8e91162973703d8a3daa9986d22d762a30076fbd))
+
+- Remove slowtasks from caching tmp
+  ([`85c24ef`](https://github.com/PanDAWMS/panda-bigmon-core/commit/85c24efeb1af3f75c9f25a1a98d475f69f0cfb04))
+
+
 ## v1.5.11 (2026-12-16)
 
 ### Bug Fixes
