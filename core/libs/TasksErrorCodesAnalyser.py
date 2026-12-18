@@ -54,6 +54,10 @@ class TasksErrorCodesAnalyser:
             return False
 
     @staticmethod
+    def is_multiplier(value):
+        return bool(re.match(r'^\d+(?:\.\d+)?x\d+(?:\.\d+)?$', value, re.I))
+
+    @staticmethod
     def is_vm_name(value):
         """Check if value is a VM hostname"""
         regex = re.compile(r'^aipanda\d+(?:\.\w+)*', re.IGNORECASE)
@@ -64,7 +68,7 @@ class TasksErrorCodesAnalyser:
 
     def is_variable_token(self, w):
         return (self.is_vm_name(w) or self.is_did(w) or self.is_int(w) or self.is_float(w) or self.is_hours(w) or self.is_volume(w)
-                or self.is_percentage(w))
+                or self.is_percentage(w) or self.is_multiplier(w))
 
     def remove_links(self, text):
         return re.sub(r'<a\b[^>]*>(.*?)<\/a>', '', text)

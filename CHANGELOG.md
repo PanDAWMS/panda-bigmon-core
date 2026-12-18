@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.11 (2026-12-16)
+
+### Bug Fixes
+
+- Use statechangetime in a query to jobsarchived table in errorscat
+  ([`4b91b1c`](https://github.com/PanDAWMS/panda-bigmon-core/commit/4b91b1cfa5d3d48858e992d7b658db2f49ec9491))
+
+
 ## v1.5.10 (2026-12-14)
 
 ### Bug Fixes

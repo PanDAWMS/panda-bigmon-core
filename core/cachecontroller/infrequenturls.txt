@@ -1,3 +1,2 @@
-/slowtasks/
 /users/?sortby=date&view=database
 /users/?sortby=date&view=dynamic
